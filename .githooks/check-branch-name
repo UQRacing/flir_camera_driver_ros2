@@ -31,8 +31,8 @@ def main():
         return 0
 
     hint = (
-        "Use a prefix and a lowercase, hyphenated name, such as "
-        "dev/telemetry-cleanup or staging/car/telemetry."
+        f"Allowed prefixes are {', '.join(prefix + '/' for prefix in PREFIXES)}. "
+        "Use a lowercase, hyphenated name, such as fix/planner-timeout."
     )
     if args.advisory:
         print(f"::warning title=Branch naming advice::{hint}")
