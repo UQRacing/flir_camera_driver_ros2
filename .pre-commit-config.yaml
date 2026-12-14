@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: check-branch-name
+        name: Check branch name
+        entry: .githooks/check-branch-name
+        language: script
+        pass_filenames: false
+        always_run: true

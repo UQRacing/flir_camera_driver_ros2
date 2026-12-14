@@ -1,0 +1,10 @@
+#!/bin/sh
+
+while read -r _local_ref _local_oid remote_ref _remote_oid; do
+    case "$remote_ref" in
+        refs/heads/main|refs/heads/master)
+            printf 'Direct pushes to %s are blocked by the local hook. Use a pull request.\n' "${remote_ref#refs/heads/}" >&2
+            exit 1
+            ;;
+    esac
+done

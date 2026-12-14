@@ -1,0 +1,23 @@
+name: Branch naming
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  branch-name:
+    name: Advise on branch name
+    runs-on: ubuntu-latest
+    if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' || !startsWith(github.head_ref, 'dependabot/') }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check pull request branch
+        shell: bash
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+        run: python3 .githooks/check-branch-name --advisory --branch="$BRANCH_NAME"

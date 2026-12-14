@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Check UQ Racing branch names locally and on pull requests."""
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+
+PREFIXES = ("dev", "staging", "feat", "feature", "fix", "docs", "chore", "ci", "test")
+SEGMENT = r"[a-z0-9]+(?:-[a-z0-9]+)*"
+BRANCH_NAME = re.compile(rf"(?:{'|'.join(PREFIXES)})/{SEGMENT}(?:/{SEGMENT})*")
+GUIDE = ".githooks/README.md"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--branch", help="Check this branch instead of the current branch")
+    parser.add_argument("--advisory", action="store_true", help="Report a GitHub Actions warning")
+    args = parser.parse_args()
+
+    branch = args.branch
+    if branch is None:
+        branch = subprocess.run(
+            ["git", "symbolic-ref", "--quiet", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    if BRANCH_NAME.fullmatch(branch):
+        return 0
+
+    hint = (
+        "Use a prefix and a lowercase, hyphenated name, such as "
+        "dev/telemetry-cleanup or staging/car/telemetry."
+    )
+    if args.advisory:
+        print(f"::warning title=Branch naming advice::{hint}")
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+            summary.write(f"{hint}\n\nSee `{GUIDE}` in this repository.\n")
+        return 0
+
+    problem = f"Invalid branch name {branch!r}." if branch else "Switch to a named branch."
+    print(f"{problem} {hint}\nBranch naming guide: {GUIDE}", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
